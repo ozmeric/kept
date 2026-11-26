@@ -1,0 +1,16 @@
+{
+  "name": "kept-iphone",
+  "version": "6.1.0",
+  "private": true,
+  "description": "Kept for iPhone: the Kept web app packaged inside a native iOS app (Capacitor)",
+  "scripts": {
+    "setup": "bash setup-ios.sh"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3"
+  }
+}

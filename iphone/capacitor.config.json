@@ -1,0 +1,10 @@
+{
+  "appId": "io.usebuildflow.kept",
+  "appName": "Kept",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0B1220",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
