@@ -84,7 +84,7 @@ const CONFIG = {
   firebaseSdk:  "https://www.gstatic.com/firebasejs/10.12.2/",
   // fuel prices, VIN, MPG lookup, AI brief (Apps Script, verifies the signed-in user); with accounts the PIN server becomes this
   servicesUrl:  (window.KEPT_CONFIG && (window.KEPT_CONFIG.servicesUrl || window.KEPT_CONFIG.apiUrl)) || "",
-  liveHosts:    ["kept.usebuildflow.io"],   // the production site: refuses to start with staging or local-only settings
+  liveHosts:    ["kept.usebuildflow.io"].concat((window.KEPT_CONFIG && window.KEPT_CONFIG.liveHosts) || []),   // the production site: refuses to start with staging or local-only settings
   privacyUrl:   (window.KEPT_CONFIG && window.KEPT_CONFIG.privacyUrl) || "",
   termsUrl:     (window.KEPT_CONFIG && window.KEPT_CONFIG.termsUrl) || "",
 
