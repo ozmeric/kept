@@ -1,0 +1,20 @@
+# Kept services Worker. Deployed by Cloudflare from this folder (Workers & Pages → kept-services → Settings → Build),
+# or by hand: npx wrangler deploy
+name = "kept-services"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT = "kept-f0749"
+# GEMINI_MODEL = "gemini-flash-lite-latest"      # optional
+# ALLOWED_ORIGINS = "https://example.com"         # optional extra callers
+
+# Secrets are NOT written here. Set them in the dashboard (Settings → Variables and Secrets → Add → Secret):
+#   GEMINI_API_KEY, EIA_API_KEY
+
+# Optional stricter limit per driver, using Cloudflare's Rate Limiting binding (periods of 10 or 60 seconds):
+# [[ratelimits]]
+# name = "RATE"
+# namespace_id = "1001"
+# simple = { limit = 60, period = 60 }

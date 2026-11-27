@@ -69,6 +69,16 @@
 // ════════════════════════════════════════════════════════════════
 //  CONFIG — everything client-specific lives here
 // ════════════════════════════════════════════════════════════════
+// Trying a new services server before switching everyone to it: open Kept once with ?svc=<its address>; ?svc=off goes
+// back. Only Kept's own domain is accepted (any other address could receive the driver's sign-in token). This browser only.
+function svcTestUrl() {
+  try {
+    const q = new URLSearchParams(location.search).get("svc");
+    if (q === "off") localStorage.removeItem("kept_svc");
+    else if (q && /^https:\/\/([a-z0-9-]+\.)?getkeptapp\.net\/?$/.test(q)) localStorage.setItem("kept_svc", q);
+    return localStorage.getItem("kept_svc") || "";
+  } catch (x) { return ""; }
+}
 const CONFIG = {
   appName:      "Kept",
   tagline:      "Know what you earn. Know what you keep.",
@@ -83,7 +93,7 @@ const CONFIG = {
   firebaseEmulator: (window.KEPT_CONFIG && window.KEPT_CONFIG.firebaseEmulator) || null,   // tests only
   firebaseSdk:  "https://www.gstatic.com/firebasejs/10.12.2/",
   // fuel prices, VIN, MPG lookup, AI brief (Apps Script, verifies the signed-in user); with accounts the PIN server becomes this
-  servicesUrl:  (window.KEPT_CONFIG && (window.KEPT_CONFIG.servicesUrl || window.KEPT_CONFIG.apiUrl)) || "",
+  servicesUrl:  svcTestUrl() || (window.KEPT_CONFIG && (window.KEPT_CONFIG.servicesUrl || window.KEPT_CONFIG.apiUrl)) || "",
   liveHosts:    ["kept.usebuildflow.io"],   // the production site: refuses to start with staging or local-only settings
   privacyUrl:   (window.KEPT_CONFIG && window.KEPT_CONFIG.privacyUrl) || "",
   termsUrl:     (window.KEPT_CONFIG && window.KEPT_CONFIG.termsUrl) || "",
