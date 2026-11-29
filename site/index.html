@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kept — Know what you keep from every shift</title>
+<meta name="description" content="Kept counts your miles, adds up what you earned, takes off car costs and a tax set-aside, and shows what you actually keep. For Uber, Lyft, DoorDash, Instacart and other gig drivers.">
+<meta name="theme-color" content="#0E1A2E">
+<meta property="og:title" content="Kept — Know what you keep from every shift">
+<meta property="og:description" content="Mileage, earnings and car costs in one place, for gig drivers.">
+<meta property="og:image" content="../icon-512.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ── tokens ── */
+:root{
+  --asphalt:#0E1A2E;      /* night road: hero, footer */
+  --asphalt-2:#16263F;
+  --ground:#F3F6F9;       /* cool page ground */
+  --card:#FFFFFF;
+  --ink:#0E1A2E;
+  --sub:#4A5A70;
+  --line:#D9E1EA;
+  --money:#0B8F67;        /* what you keep (text on light) */
+  --money-bright:#3FE0A8; /* what you keep (on asphalt) */
+  --paint:#F2C230;        /* lane paint: route line only */
+  --minus:#B4432E;
+  --paper:#FFFFFF;
+  --paper-ink:#0E1A2E;
+  --focus:#2F6FEB;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1424; --card:#111E33; --ink:#E9EEF5; --sub:#A3B1C4; --line:#24354F;
+    --money:#3FE0A8; --minus:#F08A73; --paper:#F7F9FB; --paper-ink:#0E1A2E; --focus:#7FA7FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1424; --card:#111E33; --ink:#E9EEF5; --sub:#A3B1C4; --line:#24354F;
+  --money:#3FE0A8; --minus:#F08A73; --paper:#F7F9FB; --paper-ink:#0E1A2E; --focus:#7FA7FF;
+  color-scheme:dark;
+}
+
+/* ── base ── */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+img{max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:Archivo,"Arial Black",system-ui,sans-serif;font-stretch:118%;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,6.2vw,4.6rem);line-height:1.02;font-weight:900}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.08;font-weight:850}
+h3{font-size:1.2rem;line-height:1.25;font-weight:800}
+p{margin:0}
+.lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--sub);max-width:34em}
+.num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;font-weight:800}
+
+/* ── top bar ── */
+.bar{position:sticky;top:0;z-index:20;background:var(--asphalt);color:#fff}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Archivo,sans-serif;font-stretch:118%;font-weight:900;font-size:1.35rem}
+.brand svg{flex-shrink:0}
+.bar nav{display:flex;gap:6px;align-items:center}
+.bar nav a{text-decoration:none;color:#C8D3E2;font-weight:700;font-size:1rem;padding:10px 12px;border-radius:10px}
+.bar nav a:hover{color:#fff}
+.bar nav .open{background:#fff;color:var(--asphalt)}
+.bar nav .open:hover{color:var(--asphalt);background:#E6FBF3}
+@media (max-width:720px){.bar nav a:not(.open){display:none}}
+
+/* ── hero ── */
+.hero{background:var(--asphalt);color:#fff;padding-top:56px;padding-bottom:88px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+.hero h1{color:#fff}
+.hero .lede{color:#C8D3E2;margin-top:20px}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.store{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:10px 20px 10px 16px;border-radius:14px;text-decoration:none;background:#fff;color:var(--asphalt);border:2px solid #fff;line-height:1.15}
+.store svg{flex-shrink:0}
+.store small{display:block;font-size:.78rem;font-weight:700;color:#4A5A70}
+.store b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:1.08rem}
+.store.soon{background:transparent;color:#fff;border-color:#33496B;cursor:default}
+.store.soon small{color:#A3B1C4}
+.web{display:inline-block;margin-top:18px;color:#C8D3E2;font-weight:700}
+.web:hover{color:#fff}
+@media (max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:44px}.hero{padding-top:36px;padding-bottom:64px}}
+
+/* the receipt: the one bold thing */
+.receipt{position:relative;background:var(--paper);color:var(--paper-ink);border-radius:6px 6px 0 0;padding:26px 26px 30px;max-width:400px;width:100%;justify-self:center;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.55);transform:rotate(-1.6deg)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;
+  background:radial-gradient(circle at 10px 0,var(--paper) 9.5px,transparent 10px) 0 0/20px 14px repeat-x}
+.receipt .r-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed #C9D2DD;padding-bottom:12px;margin-bottom:12px;font-size:.95rem;color:#4A5A70}
+.receipt .r-head b{font-family:Archivo,sans-serif;font-stretch:118%;color:var(--paper-ink);font-size:1.05rem}
+.r-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:1.02rem}
+.r-row .num{font-size:1.1rem}
+.r-row.minus .num{color:#B4432E}
+.r-row .tag{font-size:.75rem;font-weight:700;color:#8A5A00;background:#FFF2CC;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.r-total{border-top:2px dashed #C9D2DD;margin-top:12px;padding-top:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.r-total span{font-weight:700;font-size:1.05rem}
+.r-total .num{font-size:clamp(2.4rem,5vw,3.1rem);line-height:1;color:#0B8F67;font-stretch:125%;font-weight:900}
+.r-foot{margin-top:14px;font-size:.82rem;color:#6A7A90}
+
+/* ── sections ── */
+section{padding-top:88px;padding-bottom:88px}
+@media (max-width:720px){section{padding-top:64px;padding-bottom:64px}}
+.head{max-width:640px;margin-bottom:40px}
+.head p{margin-top:14px;color:var(--sub)}
+
+/* how it works: a real sequence on a painted route */
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;position:relative}
+.route::before{content:"";position:absolute;left:28px;right:28px;top:27px;height:4px;
+  background:repeating-linear-gradient(90deg,var(--paint) 0 26px,transparent 26px 44px)}
+.route li{position:relative}
+.route .stop{width:58px;height:58px;border-radius:50%;background:var(--asphalt);color:var(--paint);display:grid;place-items:center;font-family:Archivo,sans-serif;font-stretch:118%;font-weight:900;font-size:1.4rem;border:4px solid var(--ground);position:relative}
+.route h3{margin-top:18px}
+.route p{margin-top:8px;color:var(--sub)}
+@media (max-width:760px){
+  .route{grid-template-columns:minmax(0,1fr);gap:30px}
+  .route::before{left:27px;right:auto;top:28px;bottom:28px;width:4px;height:auto;
+    background:repeating-linear-gradient(180deg,var(--paint) 0 26px,transparent 26px 44px)}
+  .route li{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:18px;align-content:start}
+  .route .stop{grid-row:1 / span 2}
+  .route h3{margin-top:14px}
+  .route p{grid-column:2}
+}
+
+/* what it does: a plain two-column list, not cards */
+.does{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+.feat div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px}
+.feat svg{color:var(--money);margin-top:2px;grid-row:1 / span 2}
+.feat div{align-content:start}
+.feat h3{font-size:1.15rem}
+.feat p{grid-column:2;margin-top:6px;color:var(--sub)}
+.apps{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.apps span:first-child{font-weight:700;margin-right:6px}
+.apps .pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;color:var(--sub)}
+@media (max-width:760px){.feat{grid-template-columns:minmax(0,1fr);gap:30px}}
+
+/* company miles */
+.company .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.company ul{margin:24px 0 0;padding-left:22px;color:var(--sub)}
+.company li{margin-bottom:8px}
+.owed{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.owed .lbl{color:var(--sub);font-weight:700}
+.owed .big{font-size:clamp(2.6rem,5vw,3.4rem);color:var(--money);line-height:1.05;margin:6px 0 4px;font-stretch:125%;font-weight:900}
+.owed .math{color:var(--sub)}
+.owed table{width:100%;border-collapse:collapse;margin-top:20px;font-size:.98rem}
+.owed td{padding:9px 0;border-top:1px solid var(--line)}
+.owed td:last-child{text-align:right}
+.owed .note{margin-top:14px;font-size:.85rem;color:var(--sub)}
+@media (max-width:860px){.company .wrap{grid-template-columns:minmax(0,1fr);gap:36px}}
+
+/* trust */
+.trust{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trust .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.trust h3{font-size:1.1rem}
+.trust p{margin-top:8px;color:var(--sub)}
+@media (max-width:760px){.trust .cols{grid-template-columns:minmax(0,1fr);gap:26px}}
+
+/* faq */
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:1.1rem;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:28px;width:12px;height:12px;border-right:3px solid var(--sub);border-bottom:3px solid var(--sub);transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(225deg);top:33px}
+.faq details p{padding:0 0 22px;color:var(--sub);max-width:36em}
+
+/* get it */
+.get{background:var(--asphalt);color:#fff;text-align:center}
+.get h2{color:#fff}
+.get p{color:#C8D3E2;margin:14px auto 0;max-width:30em}
+.get .stores{justify-content:center}
+
+footer{background:var(--asphalt);color:#A3B1C4;border-top:1px solid #22344F;padding-top:28px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer a{color:#C8D3E2}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Kept home"><svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#14264A"/><path d="M132 372 C 214 372, 226 262, 286 262 S 352 166, 382 142" fill="none" stroke="#1E3358" stroke-width="54" stroke-linecap="round"/><path d="M132 372 C 214 372, 226 262, 286 262 S 352 166, 382 142" fill="none" stroke="#3FE0A8" stroke-width="34" stroke-linecap="round"/><circle cx="132" cy="372" r="30" fill="#0A1222" stroke="#5CFFC4" stroke-width="14"/><path d="M332 128 L 404 120 L 396 192" fill="none" stroke="#5CFFC4" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>Kept</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#company">Company miles</a>
+      <a href="#faq">Questions</a>
+      <a class="open" data-app href="https://kept.usebuildflow.io/">Open Kept</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-h">Know what you keep from every shift.</h1>
+        <p class="lede">Kept counts your miles while you drive, adds up what the apps paid you, and takes off gas, car wear and a tax set-aside. What's left is the number that matters.</p>
+        <div class="stores" data-stores></div>
+        <a class="web" data-app href="https://kept.usebuildflow.io/">Or use Kept in your browser now</a>
+      </div>
+
+      <figure class="receipt" aria-label="Example: one shift in Kept">
+        <div class="r-head"><b>Tuesday shift</b><span>7 orders · 59.4 mi</span></div>
+        <div class="r-row"><span>Earned</span><span class="num" data-count="109.10">$109.10</span></div>
+        <div class="r-row minus"><span>Gas</span><span class="num" data-count="-9.12">−$9.12</span></div>
+        <div class="r-row minus"><span>Car wear<span class="tag">estimate</span></span><span class="num" data-count="-8.94">−$8.94</span></div>
+        <div class="r-row minus"><span>Set aside for taxes<span class="tag">estimate</span></span><span class="num" data-count="-11.63">−$11.63</span></div>
+        <div class="r-row minus"><span>Phone and parking</span><span class="num" data-count="-8.70">−$8.70</span></div>
+        <div class="r-total"><span>You kept</span><span class="num" data-count="70.71" data-total>$70.71</span></div>
+        <figcaption class="r-foot">Example numbers. Your own costs come from your car and your receipts.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="how-h">Three steps. Then it runs on its own.</h2>
+        <p>Setup takes about a minute. After that, Kept works in the background while you drive.</p>
+      </div>
+      <ol class="route">
+        <li><span class="stop" aria-hidden="true">1</span><h3>Tell it what you drive</h3><p>Pick your apps and your car. Kept looks up your car's fuel economy for you.</p></li>
+        <li><span class="stop" aria-hidden="true">2</span><h3>Drive like you always do</h3><p>Miles count with the screen off. On Android, rides start and finish on their own when your gig app says so.</p></li>
+        <li><span class="stop" aria-hidden="true">3</span><h3>See what you kept</h3><p>Type what a ride paid, or snap the pay screen. Kept shows today's take-home and keeps your mileage log ready for tax time.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="does" aria-labelledby="does-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="does-h">Built for the way gig drivers work</h2>
+      </div>
+      <div class="feat">
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <h3>Every mile, counted</h3><p>Work miles and personal miles kept apart, with where each drive started and ended.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/></svg>
+          <h3>Take-home, not just pay</h3><p>Gas, car wear, insurance and a tax set-aside come off automatically. Estimates are always marked as estimates.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3H8z"/><path d="M6 6h12v15H6z"/><path d="M9 11h6M9 15h6"/></svg>
+          <h3>A mileage log for tax time</h3><p>Date, purpose, start and end place, and miles for every drive. Download it for your tax preparer.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+          <h3>Check an offer first</h3><p>See what an order really pays after your own car costs, before you take it. You still accept or decline in your gig app.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1.5-6h-11z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/><path d="M7 11l2-4h6l2 4"/></svg>
+          <h3>Knows your car</h3><p>Look up your car by year, make and model or by VIN. Recall notices and fuel prices for your area are built in.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
+          <h3>English, Türkçe, Nederlands</h3><p>Use Kept in the language you think in. Switch any time in Settings.</p></div>
+      </div>
+      <div class="apps" aria-label="Works with">
+        <span>Works with</span>
+        <span class="pill">Uber</span><span class="pill">Uber Eats</span><span class="pill">Lyft</span><span class="pill">DoorDash</span><span class="pill">Instacart</span><span class="pill">Grubhub</span><span class="pill">Amazon Flex</span><span class="pill">Spark Driver</span><span class="pill">and others</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="company" class="company" aria-labelledby="co-h">
+    <div class="wrap">
+      <div>
+        <h2 id="co-h">Driving your own car for work?</h2>
+        <p class="lede" style="margin-top:16px">Whether you own the company or work for one, Kept logs company drives and shows what the company owes you.</p>
+        <ul>
+          <li>One tap to start a company drive, one to end it.</li>
+          <li>On Android, Kept asks "Is this a company drive?" when you start driving.</li>
+          <li>Forgot to start it? Add the drive by hand.</li>
+          <li>Reimbursement at the IRS rate or by actual costs, with a log you can hand to payroll or your bookkeeper.</li>
+        </ul>
+      </div>
+      <div class="owed" aria-label="Example: company miles this month">
+        <div class="lbl">The company owes you this month</div>
+        <div class="big num">$212.04</div>
+        <div class="math">279.0 mi × $0.76 per mile · recent drives below</div>
+        <table aria-label="Recent company drives">
+          <tr><td>Client visit, Richmond</td><td class="num">42.6 mi</td></tr>
+          <tr><td>Bank and supplies</td><td class="num">11.3 mi</td></tr>
+          <tr><td>Job site, Midlothian</td><td class="num">38.1 mi</td></tr>
+        </table>
+        <p class="note">Example. Kept uses the IRS rate for the date of each drive, or your own rate. Not tax advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust" aria-labelledby="trust-h">
+    <div class="wrap">
+      <div class="head"><h2 id="trust-h">Your numbers stay yours</h2></div>
+      <div class="cols">
+        <div><h3>Private by default</h3><p>Your trips and earnings are in your own account. No ads, and your data is never sold.</p></div>
+        <div><h3>Never touches your gig accounts</h3><p>Kept doesn't sign in to Uber or DoorDash and never accepts or declines an order for you.</p></div>
+        <div><h3>Honest estimates</h3><p>Anything Kept estimates is labelled. Tax figures are for planning, not tax advice.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="head"><h2 id="faq-h">Questions</h2></div>
+      <div class="faq">
+        <details><summary>Does Kept work on iPhone?</summary><p>Yes, in Safari today, and an iPhone app is on the way. Automatic ride detection is Android-only, because iPhones don't let apps read other apps' notifications. On iPhone you start and end rides with one tap.</p></details>
+        <details><summary>Does it drain my battery?</summary><p>Kept uses your phone's built-in location services and rests when you're parked. Like any app that counts miles in the background, it uses some battery while you drive.</p></details>
+        <details><summary>Do I have to type in every ride?</summary><p>No. Miles are counted for you. You add what each ride paid, either by typing the amount or from a screenshot of the pay screen.</p></details>
+        <details><summary>Will it do my taxes?</summary><p>No. Kept keeps your records and estimates what to set aside, so you and your tax preparer start with clean numbers. It doesn't file anything.</p></details>
+        <details><summary>Can I use it for my company car trips only?</summary><p>Yes. During setup choose "I drive for a company". Kept then shows what the company owes you instead of gig earnings.</p></details>
+        <details><summary>What does it cost?</summary><p>Kept is free while it's in early release.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" aria-labelledby="get-h">
+    <div class="wrap">
+      <h2 id="get-h">Get Kept on your phone</h2>
+      <p>Install it from your phone's store, or open it in your browser and start right away.</p>
+      <div class="stores" data-stores></div>
+      <a class="web" data-app href="https://kept.usebuildflow.io/">Use Kept in your browser</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span data-year>2026</span> Weblina LLC</span>
+    <nav aria-label="Footer">
+      <a data-app href="https://kept.usebuildflow.io/">Open Kept</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../android.html">Android install guide</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* ── One place to change the name's links when the stores go live ── */
+var SITE = {
+  appUrl: "https://kept.usebuildflow.io/",
+  playUrl: "",      // e.g. "https://play.google.com/store/apps/details?id=io.usebuildflow.kept" once the listing is public
+  appStoreUrl: ""   // App Store link once the iPhone app is approved
+};
+(function () {
+  var playIcon = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l9.2-8.5z" fill="#0B8F67"/><path d="M5 3.5l12.6 7.2-3.4 1.8z" fill="#3FE0A8"/><path d="M5 20.5l12.6-7.2-3.4-1.8z" fill="#0E1A2E"/><path d="M17.6 10.7L20 12l-2.4 1.3-3.4-1.3z" fill="#F2C230"/></svg>';
+  var phoneIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+  function btn(url, icon, top, name) {
+    if (url) return '<a class="store" href="' + url + '" rel="noopener">' + icon + '<span><small>' + top + '</small><b>' + name + '</b></span></a>';
+    return '<span class="store soon">' + icon + '<span><small>Coming soon</small><b>' + name + '</b></span></span>';
+  }
+  var html = btn(SITE.playUrl, playIcon, "Get it on", "Google Play") + btn(SITE.appStoreUrl, phoneIcon, "Download for", "iPhone");
+  document.querySelectorAll("[data-stores]").forEach(function (el) { el.innerHTML = html; });
+  document.querySelectorAll("[data-app]").forEach(function (a) { a.href = SITE.appUrl; });
+  document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  // the receipt counts down to what you kept, once
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var nums = document.querySelectorAll(".receipt [data-count]");
+  var fmt = function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2); };
+  nums.forEach(function (el, i) {
+    var target = parseFloat(el.getAttribute("data-count")), total = el.hasAttribute("data-total");
+    var delay = total ? 1150 : i * 170, dur = total ? 900 : 420, start = null;
+    el.textContent = fmt(total ? 109.10 : 0);
+    el.style.opacity = total ? 1 : .25;
+    setTimeout(function () {
+      el.style.transition = "opacity .25s"; el.style.opacity = 1;
+      function step(t) {
+        if (!start) start = t;
+        var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt((total ? 109.10 : 0) + (target - (total ? 109.10 : 0)) * e);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }, delay + 250);
+  });
+})();
+</script>
+</body>
+</html>

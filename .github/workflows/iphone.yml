@@ -1,0 +1,41 @@
+# Builds the Kept iPhone app on a GitHub Mac. No Mac or Xcode needed on your side.
+# Today: a test build for the iPhone simulator, to prove the app compiles.
+# Later, with the Apple Developer account's signing secrets, this also produces the file for TestFlight / App Store.
+name: Build Kept iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: ["iphone/**", ".github/workflows/iphone.yml", "index.html"]
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Create the iPhone project
+        working-directory: iphone
+        env:
+          VERSION_NAME: "6.1.${{ github.run_number }}"
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash setup-ios.sh
+      - name: Build for the iPhone simulator (unsigned)
+        working-directory: iphone/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          ls build/Build/Products/Release-iphonesimulator/
+      - name: Check what was built
+        working-directory: iphone/ios/App
+        run: |
+          APP=build/Build/Products/Release-iphonesimulator/App.app
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$APP/Info.plist"
+          test -f "$APP/public/index.html" && echo "Kept app files are packaged inside the app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kept-iphone-simulator
+          path: iphone/ios/App/build/Build/Products/Release-iphonesimulator/App.app
