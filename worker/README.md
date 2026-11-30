@@ -11,7 +11,8 @@ Moving data from the old PIN version still goes through Apps Script (`apiUrl` in
 
 1. **Workers & Pages → Create → Workers → Import a repository** → GitHub → `ozmeric/kept`.
    - Project name: `kept-services`
-   - Root directory: `worker`
+   - Root directory: `worker` (Cloudflare may show it as `/worker`; both work). If it was set after the
+     first build, start a new build so the Worker is built from this folder.
    - Deploy command: leave the default (`npx wrangler deploy`)
    - Production branch: `main` (after this folder is merged), or `worker` to try it first.
 2. **Settings → Variables and Secrets → Add**, type **Secret**:
