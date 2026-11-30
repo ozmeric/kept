@@ -7,6 +7,9 @@ window.KEPT_CONFIG = {
     projectId: "kept-f0749",
     appId: "1:852102779534:web:7deeecb017a09470ed6fdf"
   },
-  // Apps Script server: fuel prices, VIN, MPG, recalls, AI brief, and bringing data over from the PIN version
+  // Kept services (Cloudflare Worker, worker/): fuel prices, VIN, MPG, recalls, AI brief.
+  // Rollback: delete this line and the app uses apiUrl again.
+  servicesUrl: "https://api.getkeptapp.net",
+  // Apps Script server: still used for bringing data over from the PIN version
   apiUrl: "https://kept.weblinallc.workers.dev/"
 };
