@@ -8,12 +8,12 @@
 #   APP_URL         site: where "Open Kept" points (e.g. https://app.example.com/)
 #   PLAY_URL        site: Google Play listing, once it is public (empty = "Coming soon")
 #   APPSTORE_URL    site: App Store listing, once approved (empty = "Coming soon")
-#   CF_PAGES_BRANCH set by Cloudflare. On "main" the app gets the live config.js; on any other
+#   CF_PAGES_BRANCH / WORKERS_CI_BRANCH set by Cloudflare (Pages / Workers Builds). On "main" the app gets the live config.js; on any other
 #                   branch it gets a staging config (data stays in that browser, purple banner).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 what="${1:-}"
-branch="${CF_PAGES_BRANCH:-local}"
+branch="${CF_PAGES_BRANCH:-${WORKERS_CI_BRANCH:-local}}"   # Pages or Workers Builds
 rm -rf "dist/$what"
 case "$what" in
   site)

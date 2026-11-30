@@ -1,0 +1,8 @@
+// Cloudflare Worker that serves the public website (getkeptapp.net). Static files only, no code.
+// Build command:  bash scripts/build-pages.sh site
+// Deploy command: npx wrangler deploy -c hosting/site.wrangler.jsonc
+{
+  "name": "kept-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "../dist/site", "not_found_handling": "404-page" }
+}
