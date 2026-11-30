@@ -10,6 +10,19 @@ Today: the app is at `kept.usebuildflow.io` (GitHub Pages). After the move:
 
 Replace `<domain>` with the name you choose. Nothing changes for drivers until step 6.
 
+## Cloudflare now creates these as Workers
+If Cloudflare's "Import a repository" makes a Worker (a **Deploy command** box) instead of a Pages project, use:
+
+| | kept-site | kept-app |
+|---|---|---|
+| Root directory | `/` | `/` |
+| Build command | `bash scripts/build-pages.sh site` | `bash scripts/build-pages.sh app` |
+| Deploy command | `npx wrangler deploy -c hosting/site.wrangler.jsonc` | `npx wrangler deploy -c hosting/app.wrangler.jsonc` |
+| Non-production branch deploy command | `npx wrangler versions upload -c hosting/site.wrangler.jsonc` | `npx wrangler versions upload -c hosting/app.wrangler.jsonc` |
+| Build variable | `APP_URL` = `https://app.getkeptapp.net/` | none |
+
+The Worker name in Cloudflare must match `name` in the file (`kept-site`, `kept-app`).
+
 ## 1. Domain
 Cloudflare dashboard → **Domain Registration → Register Domains** → buy the domain. It is added to your Cloudflare account automatically.
 
@@ -36,7 +49,7 @@ On `main` the build uses the live `config.js`. Every other branch gets a staging
 - **Firebase console → Authentication → Settings → Authorized domains → Add domain** → `app.<domain>`.
 - **Google Cloud console → APIs & Services → Credentials →** the browser key Kept uses → **Website restrictions → Add** `https://app.<domain>/*`.
 - In `config.js`, add `liveHosts: ["app.<domain>"]` (protects the live site from a staging config, as on the old address).
-- Cloudflare Worker (`worker.js`): add `https://app.<domain>` to `ALLOWED_ORIGINS`.
+- Kept services Worker (`worker/`): `https://app.getkeptapp.net` is already allowed.
 
 ## 5. Phone apps
 - Android: `android/capacitor.config.json` → `server.url` = `https://app.<domain>`, then a new build and Play release.

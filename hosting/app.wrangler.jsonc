@@ -1,0 +1,9 @@
+// Cloudflare Worker that serves the Kept web app (app.getkeptapp.net). Static files only, no code.
+// Build command:  bash scripts/build-pages.sh app
+// Deploy command: npx wrangler deploy -c hosting/app.wrangler.jsonc
+// Only builds of "main" get the live config.js; other branches get a staging config.
+{
+  "name": "kept-app",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "../dist/app" }
+}
