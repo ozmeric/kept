@@ -10,6 +10,8 @@ window.KEPT_CONFIG = {
   // Kept services (Cloudflare Worker, worker/): fuel prices, VIN, MPG, recalls, AI brief.
   // Rollback: delete this line and the app uses apiUrl again.
   servicesUrl: "https://api.getkeptapp.net",
+  // the new live address: refuses to start if it ever gets a staging config
+  liveHosts: ["app.getkeptapp.net"],
   // Apps Script server: still used for bringing data over from the PIN version
   apiUrl: "https://kept.weblinallc.workers.dev/"
 };
