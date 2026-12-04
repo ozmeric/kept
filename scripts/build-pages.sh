@@ -19,7 +19,7 @@ case "$what" in
   site)
     out=dist/site; mkdir -p "$out"
     cp site/index.html "$out/index.html"
-    cp privacy.html android.html android-install.pdf icon-192.png icon-512.png apple-touch-icon.png logo-mark.svg "$out/"
+    cp privacy.html terms.html delete-account.html android.html android-install.pdf icon-192.png icon-512.png apple-touch-icon.png logo-mark.svg "$out/"
     sed -i 's#\.\./#./#g' "$out/index.html"                      # site/ moves to the root of its own domain
     app="${APP_URL:-https://kept.usebuildflow.io/}"
     sed -i "s#https://kept.usebuildflow.io/#${app}#g" "$out/index.html"
@@ -28,7 +28,7 @@ case "$what" in
     ;;
   app)
     out=dist/app; mkdir -p "$out"
-    cp index.html sw.js manifest.json icon-192.png icon-512.png apple-touch-icon.png buildflow-logo.png kept-logo.png logo-mark.svg logo-full.svg privacy.html "$out/"
+    cp index.html sw.js manifest.json icon-192.png icon-512.png apple-touch-icon.png buildflow-logo.png kept-logo.png logo-mark.svg logo-full.svg privacy.html terms.html delete-account.html "$out/"
     if [ "$branch" = "main" ]; then cp config.js "$out/config.js"
     else echo 'window.KEPT_CONFIG = { apiUrl: "", staging: true };   // preview branch: test data stays in this browser' > "$out/config.js"; fi
     cp hosting/_headers "$out/_headers"

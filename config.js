@@ -12,6 +12,9 @@ window.KEPT_CONFIG = {
   servicesUrl: "https://api.getkeptapp.net",
   // the new live address: refuses to start if it ever gets a staging config
   liveHosts: ["app.getkeptapp.net"],
+  // shown on sign-up ("By creating an account you agree to …") and on the sign-in screen
+  privacyUrl: "https://getkeptapp.net/privacy.html",
+  termsUrl: "https://getkeptapp.net/terms.html",
   // Apps Script server: still used for bringing data over from the PIN version
   apiUrl: "https://kept.weblinallc.workers.dev/"
 };
