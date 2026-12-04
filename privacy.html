@@ -3,64 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kept — Privacy policy</title>
+<title>Kept privacy policy</title>
+<link rel="icon" href="./icon-192.png">
 <style>
-  :root{--bg:#ffffff;--fg:#0f172a;--sub:#475569;--line:#e2e8f0;--accent:#047857}
-  @media (prefers-color-scheme: dark){:root{--bg:#0b1220;--fg:#e2e8f0;--sub:#94a3b8;--line:#1e293b;--accent:#34d399}}
+  :root{--bg:#ffffff;--fg:#0f172a;--sub:#475569;--line:#e2e8f0;--accent:#047857;--box:#f1f5f9;color-scheme:light}
+  @media (prefers-color-scheme: dark){:root{--bg:#0b1220;--fg:#e2e8f0;--sub:#94a3b8;--line:#1e293b;--accent:#34d399;--box:#111a2e;color-scheme:dark}}
   body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}
-  h1{font-size:30px;line-height:1.2;margin:0 0 4px} h2{font-size:20px;margin:32px 0 8px}
-  .sub{color:var(--sub);margin:0 0 24px} .draft{border:2px dashed #b45309;color:#b45309;padding:10px 14px;border-radius:10px;font-weight:700}
+  main{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left))}
+  .top{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;margin-bottom:24px}
+  .top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px}
+  .top img{width:36px;height:36px;border-radius:9px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 4px;text-wrap:balance} h2{font-size:20px;margin:32px 0 8px}
+  .sub{color:var(--sub);margin:0 0 24px}
+  .box{background:var(--box);border-radius:12px;padding:14px 16px}
   table{border-collapse:collapse;width:100%;font-size:15px} th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  .tw{overflow-x:auto}
   a{color:var(--accent)}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:15px}
+  footer a{margin-right:16px}
 </style>
 </head>
 <body>
 <main>
-<p class="draft">DRAFT for review — fill in the bracketed parts and have it checked before publishing.</p>
+<div class="top"><a href="https://getkeptapp.net/"><img src="./icon-192.png" alt=""> Kept</a></div>
 <h1>Kept privacy policy</h1>
-<p class="sub">Last updated: [date] · Operated by [company name], [address] · Contact: [support email]</p>
+<p class="sub">Last updated: December 3, 2026</p>
 
-<p>Kept helps gig drivers and couriers track miles, income, expenses and vehicle costs. This page explains what Kept stores, where, why, and how to delete it.</p>
+<p>Kept helps gig drivers, couriers and people who drive for their company track miles, income, expenses and vehicle costs. Kept is operated by Weblina LLC, 13926 Hull Street Rd PMB 1082, Midlothian, VA 23112, USA ("we"). This page explains what Kept stores, where, why, and how to delete it. Questions: <b>support@getkeptapp.net</b>.</p>
 
 <h2>What Kept stores</h2>
-<table>
+<div class="tw"><table>
 <tr><th>Data</th><th>Why</th><th>Where</th></tr>
-<tr><td>Email address and password (password handled only by Google Firebase Authentication)</td><td>Your account</td><td>Google Firebase (USA)</td></tr>
-<tr><td>Trips: date, time, distance, app, kind (personal, online, order), start and end place</td><td>Mileage log, profit per trip, tax estimates</td><td>Your private space in Google Cloud Firestore; a copy on your phone</td></tr>
-<tr><td>Income, tips, expenses, vehicles, goals and settings you enter</td><td>Earnings, costs and tax estimates</td><td>Your private space in Cloud Firestore; a copy on your phone</td></tr>
-<tr><td>Receipt photos</td><td>Proof for expenses</td><td>On your phone; in your private Cloud Storage folder only if cloud photos are turned on</td></tr>
-</table>
-<p>Start and end places are saved only while “Save where trips start and end” is on (on the Profit Map screen), where you can also delete all saved places.</p>
+<tr><td>Email address, and your password if you sign up with one (the password is handled only by Google Firebase Authentication; we never see it). If you sign in with Google, your Google account's email and name.</td><td>Your account</td><td>Google Firebase (USA)</td></tr>
+<tr><td>Trips: date, time, distance, gig app, kind (personal, online, order, company drive), and for company drives the purpose and destination you type</td><td>Mileage log, profit per trip, tax and reimbursement estimates</td><td>Your private space in Google Cloud Firestore; a copy on your device</td></tr>
+<tr><td>Where trips start and end, only while "Save where trips start and end" is on</td><td>The Profit Map screen</td><td>Your private space in Cloud Firestore; you can delete all saved places on that screen</td></tr>
+<tr><td>Income, tips, expenses, vehicles, goals, company name and reimbursement records, and settings you enter</td><td>Earnings, costs, tax and reimbursement estimates</td><td>Your private space in Cloud Firestore; a copy on your device</td></tr>
+<tr><td>Receipt photos</td><td>Proof for expenses</td><td>On your device only</td></tr>
+</table></div>
 
 <h2>Location</h2>
-<p>Kept uses your phone's location to measure the miles you drive. In the Android app this works in the background, with an ongoing notification, so miles are counted with the screen off. Locations are used to calculate distance and, if you allow it, to save where each drive started and ended. Kept does not sell or share your location.</p>
+<p>Kept uses your device's location to measure the miles you drive. In the Android app this can run in the background, always with an ongoing notification, so miles are counted while the screen is off. Kept explains this and asks before the system permission prompt, and tracking can be paused at any time. Locations are used to calculate distance and, only if you turn it on, to save where each drive started and ended. Kept does not sell or share your location.</p>
 
-<h2>Notification access (Android, optional)</h2>
-<p>If you allow it, Kept reads notifications from the gig apps you choose (for example DoorDash or Uber) to see when you go online and when an order starts or finishes. Only those apps' notifications are read. The text stays on your phone in a short log you can view in Settings → Notification log; it is not uploaded.</p>
+<h2>Notifications</h2>
+<p><b>Reading gig-app notifications (Android, optional).</b> If you allow it, Kept reads notifications from the gig apps you choose (for example DoorDash or Uber) to see when you go online and when an order starts or finishes. Only those apps' notifications are read. The text stays on your device in a short log you can view in Settings → Notification log; it is not uploaded.</p>
+<p><b>Notifications Kept sends.</b> The tracking notice, ride alerts, and, if you use company miles, a reminder asking whether a drive is for your company.</p>
 
-<h2>Features that use other services</h2>
+<h2>Services Kept uses</h2>
 <ul>
-<li><b>Speech:</b> the microphone button uses your browser's or phone's speech recognition, which may send the audio to Google or Apple to turn it into text. Nothing is saved until you tap Save.</li>
-<li><b>Offer and receipt scanning:</b> images are read on your phone. Offer screenshots are not stored.</li>
-<li><b>AI brief:</b> if turned on, summary numbers (for example hours and earnings, no names or places) are sent to Google Gemini to write a short text.</li>
-<li><b>Vehicle lookups:</b> VIN, model year, make and model are sent to the U.S. government's NHTSA and fueleconomy.gov services; your state is sent to the U.S. Energy Information Administration for fuel prices.</li>
+<li><b>Google Firebase</b> (Authentication and Cloud Firestore) stores your account and records.</li>
+<li><b>Kept services on Cloudflare</b> (api.getkeptapp.net) look up fuel prices, vehicle models, VIN details and recalls, and write the AI brief. Each request carries your sign-in so only Kept users can use it. The service passes the lookup on and returns the answer; it does not save your requests with your account. Answers that are the same for everyone (for example a state's fuel price) may be cached briefly.</li>
+<li><b>U.S. government data:</b> VIN, model year, make and model are sent to NHTSA and fueleconomy.gov; your state is sent to the U.S. Energy Information Administration for fuel prices. For the Netherlands, fuel prices come from CBS (Statistics Netherlands).</li>
+<li><b>AI brief (optional):</b> if you turn it on, summary numbers (for example hours, miles and earnings; no names, email or places) are sent to Google Gemini to write a short text. Google's Gemini API terms apply, and Google may use that text to improve its services.</li>
+<li><b>Speech (optional):</b> the microphone button uses your browser's or device's speech recognition, which may send the audio to Google or Apple to turn it into text. Nothing is saved until you tap Save.</li>
+<li><b>Offer and receipt scanning:</b> images are read on your device. Offer screenshots are not stored.</li>
+<li><b>Crash reports (Android):</b> if the app crashes, it may send a crash report (device model, Android version and the error, no trip or money data) to Google Firebase Crashlytics so we can fix it.</li>
+<li><b>Moving data from the older PIN version of Kept:</b> only when you choose it, Kept reads your old records from that version's Google Apps Script server once and copies them into your account.</li>
 </ul>
 
 <h2>What Kept does not do</h2>
-<ul><li>No advertising and no selling of data.</li><li>No access to your gig-app accounts, and no accepting or declining of orders for you.</li><li>No sharing with other drivers: each account sees only its own data.</li></ul>
+<ul>
+<li>No advertising, and no selling or renting of your data.</li>
+<li>No access to your gig-app accounts, and no accepting or declining of orders for you.</li>
+<li>No sharing with other drivers or your employer: each account sees only its own data. You decide what to export or print and who to give it to.</li>
+</ul>
 
 <h2>Keeping and deleting your data</h2>
-<p>Your data stays until you delete it. In Kept: Settings → Account → <b>Delete my account</b> permanently deletes your account, records and cloud photos. You can download a copy first with Settings → Download backup or the Reports screen. Backups kept by the operator are deleted within [30] days.</p>
+<p>Your data stays until you delete it. You can delete single records at any time. To delete everything, use <b>Settings → Account → Delete my account</b> in Kept, or email us; see <a href="./delete-account.html">Delete your Kept account</a>. Deleting removes your account and all its records from Kept's database right away. You can download a copy first with Settings → Download backup, or from the Reports screen.</p>
 
 <h2>Security</h2>
-<p>Data is sent over encrypted connections. Database rules allow each signed-in driver to read and write only their own records.</p>
+<p>Data is sent over encrypted connections. Database rules let each signed-in user read and write only their own records.</p>
 
 <h2>Children</h2>
 <p>Kept is for adults who drive for work and is not meant for anyone under 18.</p>
 
-<h2>Changes and contact</h2>
-<p>We'll update this page when Kept changes how it uses data, and show the date at the top. Questions: [support email].</p>
+<h2>Your choices and rights</h2>
+<p>You can see, change, export and delete your data in the app. Depending on where you live (for example in the EU or in some U.S. states) you may have further rights, such as asking for a copy of your data or objecting to its use. Email support@getkeptapp.net and we'll answer within 30 days.</p>
+
+<h2>Changes</h2>
+<p>We'll update this page when Kept changes how it uses data, and change the date at the top. If a change matters, we'll also say so in the app.</p>
+<footer>
+<p><a href="./privacy.html">Privacy policy</a><a href="./terms.html">Terms of use</a><a href="./delete-account.html">Delete your account</a></p>
+<p>Kept is made by Weblina LLC, 13926 Hull Street Rd PMB 1082, Midlothian, VA 23112, USA · support@getkeptapp.net</p>
+</footer>
 </main>
 </body>
 </html>

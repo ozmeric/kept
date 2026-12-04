@@ -10,9 +10,9 @@ Draft text and answers for Play Console. Nothing here has been submitted. Items 
 | Signed bundle `app-release.aab` | Built by Actions → Build Kept Android once the secrets exist (artifact `kept-android`) |
 | Target API 36, minimum Android 7.0 | Done (checked in the build) |
 | Version code | Automatic: the workflow run number |
-| Privacy policy at `https://kept.usebuildflow.io/privacy.html` | Draft in repo. **[you]** company name, address, support email, then remove the DRAFT banner and set `privacyUrl` in `config.js` |
-| Terms of service page | Not written. **[you]** needed before the one-line consent on sign-up appears (`termsUrl` in `config.js`) |
-| Account deletion web page (Play requires a link that works without the app) | Not written; needs the support email. In-app deletion exists: Settings → Account → Delete my account |
+| Privacy policy | `https://getkeptapp.net/privacy.html` (Dec 3, 2026); `privacyUrl` set in `config.js` |
+| Terms of use | `https://getkeptapp.net/terms.html`; `termsUrl` set, so sign-up shows the consent line |
+| Account deletion web page | `https://getkeptapp.net/delete-account.html` (in app, or email support@getkeptapp.net) |
 | In-app location disclosure before the permission prompt | Done (shown once after setup in the Android app; tracking does not start until Continue) |
 | Test on a real phone (screen-off miles, restart, ride detection) | Not done |
 
@@ -22,7 +22,7 @@ Play App Signing: on first upload, choose "Use Google-generated key" and upload 
 - **App name (30 max):** Kept: Gig Miles & Take-Home
 - **Short description (80 max):** Track miles, earnings and car costs. See what you really keep from each shift.
 - **Category:** Finance (alternative: Auto & Vehicles) **[you]**
-- **Contact email / website:** **[you]**
+- **Contact email / website:** support@getkeptapp.net / https://getkeptapp.net
 
 **Full description**
 
@@ -63,8 +63,8 @@ Kept does not accept or decline orders for you, does not sign in to your gig acc
 | Crash logs / diagnostics | Only if Crashlytics is switched on (`google-services.json`) | Analytics, stability | — |
 
 - Data is encrypted in transit: Yes
-- Users can request deletion: Yes (in app; web link still to add)
-- Data sold: No. Shared with third parties: No (Google Firebase, the Apps Script backend and Gemini act as service providers; the AI brief sends summary numbers only)
+- Users can request deletion: Yes (in app, and https://getkeptapp.net/delete-account.html)
+- Data sold: No. Shared with third parties: No (Google Firebase, Kept services on Cloudflare and Gemini act as service providers; the AI brief sends summary numbers only)
 
 ## 5. Sensitive permissions
 **Background location (`ACCESS_BACKGROUND_LOCATION`) and foreground service type location**
