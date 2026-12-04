@@ -1,6 +1,6 @@
 # Kept for Android
 
-The Android app is a thin shell around the web app at `https://kept.usebuildflow.io`. When a new `index.html` goes live, the phone app updates by itself; you only rebuild the app when something in this `android/` folder changes.
+The Android app is a thin shell around the web app at `https://app.getkeptapp.net` (builds before 18 opened `https://kept.usebuildflow.io`; after updating, drivers sign in once on the new address and their records come back from their account). When a new `index.html` goes live, the phone app updates by itself; you only rebuild the app when something in this `android/` folder changes.
 
 The shell adds what a browser can't do:
 
