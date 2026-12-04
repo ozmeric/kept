@@ -3,7 +3,7 @@
 # Runs the same way on your computer and in GitHub Actions (.github/workflows/android.yml).
 # Needs Node 22+, JDK 21 and the Android SDK (API 36) (Android Studio installs it; GitHub's Ubuntu runners have it).
 # Optional environment variables:
-#   KEPT_URL       site the app opens (default https://kept.usebuildflow.io)
+#   KEPT_URL       site the app opens (default: server.url in capacitor.config.json, https://app.getkeptapp.net)
 #   VERSION_CODE   whole number that must grow with every Play Store upload (default 1)
 #   VERSION_NAME   version shown to users (default 6.0)
 set -e

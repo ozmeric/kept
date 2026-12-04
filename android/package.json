@@ -2,7 +2,7 @@
   "name": "kept-android",
   "version": "6.1.0",
   "private": true,
-  "description": "Kept Android shell: loads kept.usebuildflow.io and adds background mileage tracking + ride detection",
+  "description": "Kept Android shell: loads app.getkeptapp.net and adds background mileage tracking + ride detection",
   "scripts": {
     "setup": "bash setup-android.sh",
     "sync": "npx cap sync android",

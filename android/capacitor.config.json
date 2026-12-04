@@ -3,7 +3,7 @@
   "appName": "Kept",
   "webDir": "www",
   "server": {
-    "url": "https://kept.usebuildflow.io",
+    "url": "https://app.getkeptapp.net",
     "cleartext": false,
     "androidScheme": "https"
   },

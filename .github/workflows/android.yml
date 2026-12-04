@@ -9,7 +9,7 @@ on:
     inputs:
       site_url:
         description: "Site the app opens"
-        default: "https://kept.usebuildflow.io"
+        default: "https://app.getkeptapp.net"
         required: true
   push:
     paths: ["android/**", ".github/workflows/android.yml"]
@@ -35,7 +35,7 @@ jobs:
       - name: Create the Android project
         working-directory: android
         env:
-          KEPT_URL: ${{ github.event.inputs.site_url || 'https://kept.usebuildflow.io' }}
+          KEPT_URL: ${{ github.event.inputs.site_url || 'https://app.getkeptapp.net' }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: "6.1.${{ github.run_number }}"
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -90,7 +90,7 @@ jobs:
           if [ -f "$REL" ]; then cp "$REL" kept.apk; else cp android/android/app/build/outputs/apk/debug/app-debug.apk kept.apk; fi
           if ! gh release view android --repo "$REPO" > /dev/null 2>&1; then
             gh release create android --repo "$REPO" --title "Kept for Android" --target "$GITHUB_SHA" \
-              --notes "Install file for drivers. Direct link: https://github.com/$REPO/releases/download/android/kept.apk — see https://kept.usebuildflow.io/android.html"
+              --notes "Install file for drivers. Direct link: https://github.com/$REPO/releases/download/android/kept.apk — see https://getkeptapp.net/android.html"
           fi
           gh release upload android kept.apk --clobber --repo "$REPO"
           echo "Published https://github.com/$REPO/releases/download/android/kept.apk"
