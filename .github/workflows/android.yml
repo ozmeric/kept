@@ -52,7 +52,7 @@ jobs:
           grep -qE "^(minSdkVersion|sdkVersion):'24'" badging.txt
           for p in ACCESS_BACKGROUND_LOCATION FOREGROUND_SERVICE_LOCATION RECEIVE_BOOT_COMPLETED POST_NOTIFICATIONS; do grep -q "$p" badging.txt || { echo "missing permission $p"; exit 1; }; done
           "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml > manifest.txt
-          for c in TrackingService BootReceiver GigNotificationListener KeptWidget ActionReceiver; do grep -q "io.usebuildflow.kept.$c" manifest.txt || { echo "missing component $c"; exit 1; }; done
+          for c in TrackingService BootReceiver GigNotificationListener KeptWidget ActionReceiver; do grep -q "net.getkeptapp.kept.$c" manifest.txt || { echo "missing component $c"; exit 1; }; done
           unzip -l "$APK" | grep -c "classes.*dex"
           "$BT/dexdump" -f "$APK" 2>/dev/null | grep -c "FusedLocationProviderClient" || true
           echo "Build check passed"

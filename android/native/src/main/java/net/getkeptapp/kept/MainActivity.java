@@ -1,4 +1,4 @@
-package io.usebuildflow.kept;
+package net.getkeptapp.kept;
 
 import android.content.Intent;
 import android.net.Uri;
