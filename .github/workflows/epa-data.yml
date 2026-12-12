@@ -1,0 +1,39 @@
+# Refreshes the EPA fuel economy data the app uses for the model and trim/engine lists (data/epa/<year>.json).
+# fueleconomy.gov refuses Cloudflare's connection, so the app reads this copy instead of asking live.
+# Monthly, or Actions → "Update EPA vehicle data" → Run workflow.
+# Run on main (schedule): the update goes to branch epa-data-update for review; nothing changes live until it is merged.
+# Run on any other branch: the update is committed to that branch.
+name: Update EPA vehicle data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 3 * *"
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the EPA file and build data/epa
+        run: |
+          curl -fsSL --retry 3 -A "Kept/1.0 (+https://getkeptapp.net)" https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip -o "$RUNNER_TEMP/v.zip"
+          unzip -o -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP/epa"
+          python3 scripts/build-epa.py "$RUNNER_TEMP/epa/vehicles.csv" data/epa
+          du -sh data/epa; ls data/epa | head -40
+      - name: Commit if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "kept-data-bot"; git config user.email "support@getkeptapp.net"
+          git add data/epa
+          if git diff --cached --quiet -- data/epa ':!data/epa/index.json'; then echo "No vehicle changes"; exit 0; fi
+          git commit -q -m "EPA vehicle data: refresh from fueleconomy.gov"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            git push -f origin HEAD:refs/heads/epa-data-update
+            gh pr create --base main --head epa-data-update --title "EPA vehicle data refresh" --body "Monthly refresh of data/epa from the EPA vehicles.csv. Review and merge to publish." || echo "Open a pull request from branch epa-data-update"
+          else
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi

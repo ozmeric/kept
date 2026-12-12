@@ -29,6 +29,7 @@ case "$what" in
   app)
     out=dist/app; mkdir -p "$out"
     cp index.html sw.js manifest.json icon-192.png icon-512.png apple-touch-icon.png buildflow-logo.png kept-logo.png logo-mark.svg logo-full.svg privacy.html terms.html delete-account.html "$out/"
+    if [ -d data/epa ]; then mkdir -p "$out/data" && cp -r data/epa "$out/data/"; fi      # EPA model + trim/engine MPG lists
     if [ "$branch" = "main" ]; then cp config.js "$out/config.js"
     else echo 'window.KEPT_CONFIG = { apiUrl: "", staging: true };   // preview branch: test data stays in this browser' > "$out/config.js"; fi
     cp hosting/_headers "$out/_headers"
