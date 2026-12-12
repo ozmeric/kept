@@ -655,6 +655,7 @@ const I18N = {
   li_ok:["Continue","Doorgaan","Devam"], li_no:["Not now","Niet nu","Şimdi değil"],
   mdl_pick:["Choose model…","Kies model…","Model seçin…"], mdl_other:["My model isn't listed (type it)","Mijn model staat er niet bij (zelf typen)","Modelim listede yok (kendim yazacağım)"],
   mdl_type:["Type your model","Typ je model","Modelinizi yazın"], mdl_loading:["Loading models…","Modellen laden…","Modeller yükleniyor…"], mdl_src:["Model list: fueleconomy.gov","Modellijst: fueleconomy.gov","Model listesi: fueleconomy.gov"],
+  mdl_fail:["Couldn't load the model list right now. Type the model instead.","Modellijst kon niet laden. Typ het model.","Model listesi şu an yüklenemedi. Modeli yazın."], mdl_none:["No models listed for this year and make. Type the model instead.","Geen modellen voor dit jaar en merk. Typ het model.","Bu yıl ve marka için model yok. Modeli yazın."],
   ob_co:["I drive for a company (mine or my employer's)","Ik rijd voor een bedrijf (van mij of mijn werkgever)","Bir şirket için sürüyorum (kendi şirketim veya işverenim)"],
   ob_coS:["Log company drives and see what the company owes you. Works with or without gig apps.","Leg zakelijke ritten vast en zie wat het bedrijf je verschuldigd is. Met of zonder bezorg-apps.","Şirket sürüşlerini kaydedin ve şirketin size borcunu görün. Diğer uygulamalarla veya tek başına kullanılabilir."],
   co_tab:["Company","Zakelijk","Şirket"],
@@ -4453,19 +4454,19 @@ function App() {
   function ModelPick({ year, make, value, onChange, placeholder }) {
     const key = String(year || "") + "|" + String(make || "");
     const cache = (window.__keptModels = window.__keptModels || {});
-    const [list, setList] = useState(cache[key] || null), [busy, setBusy] = useState(false), [custom, setCustom] = useState(false);
+    const [list, setList] = useState(cache[key] || null), [busy, setBusy] = useState(false), [custom, setCustom] = useState(false), [note, setNote] = useState("");
     useEffect(() => {
-      let live = true; setCustom(false);
+      let live = true; setCustom(false); setNote("");
       if (!HAS_SVC || !/^(19|20)\d\d$/.test(String(year || "")) || !make || make === "Other") { setList(null); return; }
       if (cache[key]) { setList(cache[key]); return; }
       setList(null); setBusy(true);
-      svc("mpg", { step: "model", year: String(year), make }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); cache[key] = items; if (live) setList(items); })
-        .catch(() => { if (live) setList(null); }).finally(() => { if (live) setBusy(false); });
+      svc("mpg", { step: "model", year: String(year), make }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); if (items.length) cache[key] = items; if (live) { setList(items); if (!items.length) setNote(T("mdl_none")); } })
+        .catch(x => { console.warn("Kept model list:", x && x.message); if (live) { setList(null); setNote(T("mdl_fail")); } }).finally(() => { if (live) setBusy(false); });   // a failure is not cached, so the next try asks again
       return () => { live = false; };
     }, [key]);
     const text = e("input", { "aria-label": T("mdl_type"), style: S.input, value: value || "", placeholder: placeholder || "", onChange: ev => onChange(ev.target.value) });
     if (busy) return e("div", null, e("select", { style: S.input, disabled: true, "aria-busy": true }, e("option", null, T("mdl_loading"))));
-    if (!list || !list.length) return text;
+    if (!list || !list.length) return note ? e("div", null, text, e("div", { role: "status", style: Object.assign({}, S.small, { fontSize: 13, marginTop: 4 }) }, note)) : text;
     const other = custom || (!!value && list.indexOf(value) < 0);
     return e("div", null,
       e("select", { "aria-label": T("model"), style: S.input, value: other ? "__other" : (value || ""), onChange: ev => { const v = ev.target.value; if (v === "__other") { setCustom(true); onChange(""); } else { setCustom(false); onChange(v); } } },
