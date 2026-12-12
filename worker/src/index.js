@@ -119,8 +119,11 @@ export async function fuelPrice(country, state, env, ctx) {
   await cachePut(ck, r, 6 * 3600, ctx);
   return r;
 }
+// public data services (fueleconomy.gov, NHTSA, EIA, CBS) may refuse anonymous requests from cloud servers,
+// so every call says who is asking, as Apps Script did automatically
+const UA = "Kept/1.0 (+https://getkeptapp.net; support@getkeptapp.net)";
 async function getJson(url, what) {
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": UA } });
   if (!res.ok) throw new Error(what + " unavailable (" + res.status + ")");
   return res.json();
 }
@@ -141,7 +144,7 @@ async function fuelUS(state, env) {
     const url = "https://api.eia.gov/v2/petroleum/pri/gnd/data/?api_key=" + encodeURIComponent(key) +
       "&frequency=weekly&data%5B0%5D=value&facets%5Bduoarea%5D%5B%5D=" + area + "&facets%5Bproduct%5D%5B%5D=" + product +
       "&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=desc&length=1";
-    const res = await fetch(url); if (!res.ok) return null;
+    const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": UA } }); if (!res.ok) return null;
     const j = await res.json(), d = j.response && j.response.data && j.response.data[0];
     return d ? { v: parseFloat(d.value), period: d.period, name: d["area-name"] } : null;
   };
