@@ -3,6 +3,9 @@
 
     python3 scripts/build-epa.py vehicles.csv data/epa
 
+Refresh (a few times a year, when new model years appear): download vehicles.csv.zip in a browser from
+https://www.fueleconomy.gov/feg/download.shtml (the site refuses cloud servers), unzip, run this, commit data/epa.
+
 Each data/epa/<year>.json is {"makes": {make: {model: [[label, mpg, kwh_per_100mi, kind, fuel, vclass], ...]}}}.
 kind: "" gasoline/diesel, "H" hybrid, "P" plug-in hybrid, "E" electric. mpg is EPA combined (MPGe for electric).
 """
