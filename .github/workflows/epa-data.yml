@@ -1,11 +1,13 @@
 # Refreshes the EPA fuel economy data the app uses for the model and trim/engine lists (data/epa/<year>.json).
 # fueleconomy.gov refuses Cloudflare's connection, so the app reads this copy instead of asking live.
-# Monthly, or Actions → "Update EPA vehicle data" → Run workflow.
+# Monthly, whenever the builder changes, or Actions → "Update EPA vehicle data" → Run workflow.
 # Run on main (schedule): the update goes to branch epa-data-update for review; nothing changes live until it is merged.
 # Run on any other branch: the update is committed to that branch.
 name: Update EPA vehicle data
 on:
   workflow_dispatch:
+  push:
+    paths: ["scripts/build-epa.py", ".github/workflows/epa-data.yml"]
   schedule:
     - cron: "17 9 3 * *"
 permissions:
