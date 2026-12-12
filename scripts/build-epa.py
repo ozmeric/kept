@@ -15,6 +15,23 @@ MIN_YEAR = 2000
 DRIVE = {"front-wheel drive": "FWD", "rear-wheel drive": "RWD", "all-wheel drive": "AWD", "4-wheel drive": "4WD",
          "4-wheel or all-wheel drive": "4WD/AWD", "part-time 4-wheel drive": "4WD", "2-wheel drive": "2WD"}
 
+DROP = {"SIDI", "PFI", "SIDI & PFI", "PEM", "PEFC", "HEV", "PHEV", "EV", "HYBRID", "NO-CAT", "CA MODEL", "GUZZLER", "(GUZZLER)", "MUNICIPAL"}
+
+def friendly_engine(r):
+    """EPA engine notes in plain words: drop fuel-injection codes, keep what a driver recognises."""
+    tags = []
+    if (r.get("tCharger") or "").strip(): tags.append("Turbo")
+    if (r.get("sCharger") or "").strip() == "S": tags.append("Supercharged")
+    for t in (r.get("eng_dscr") or "").split(";"):
+        t = t.strip(); u = t.upper()
+        if not t or u in DROP: continue
+        if "STOP-START" in u: t = "Stop-start"
+        elif u == "FFV": t = "Flex fuel"
+        elif u == "MILD HYBRID": t = "Mild hybrid"
+        elif u.startswith("TURBO") or u.startswith("SUPERCHARGED") or u in ("TC", "SC"): continue
+        if t not in tags: tags.append(t)
+    return tags
+
 def f(x):
     try: return float(x)
     except (TypeError, ValueError): return 0.0
@@ -36,8 +53,7 @@ def main(src, out):
             if f(r.get("cylinders")) > 0: parts.append("%d cyl" % int(f(r.get("cylinders"))))
             if kind == "E" and (r.get("evMotor") or "").strip(): parts.append(r["evMotor"].strip())
             if (r.get("trany") or "").strip(): parts.append(r["trany"].strip())
-            eng = (r.get("eng_dscr") or "").strip()
-            if eng and eng.upper() not in ("NO-CAT", "CA MODEL", "GUZZLER", "(GUZZLER)", "HEV", "PHEV", "EV"): parts.append(eng)
+            for tag in friendly_engine(r): parts.append(tag)
             if kind: parts.append({"E": "Electric", "P": "Plug-in hybrid", "H": "Hybrid"}[kind])
             label = ", ".join(parts) or "Standard"
             drv = DRIVE.get((r.get("drive") or "").strip().lower())
