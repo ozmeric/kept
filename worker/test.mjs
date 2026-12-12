@@ -18,6 +18,8 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.includes("securetoken@system")) return J({ keys: [{ ...pub, kid: "k1", alg: "RS256", use: "sig" }] }, { "Cache-Control": "public, max-age=20000" });
   if (url.includes("api.eia.gov")) return J({ response: { data: url.includes("EPMR") && url.includes("R1Z") ? [{ value: "3.012", period: "2026-11-23", "area-name": "Lower Atlantic" }] : [] } });
   if (url.includes("opendata.cbs.nl")) return J({ value: [{ Perioden: "20261120", BenzineEuro95_1: 1.95, Diesel_2: 1.71 }, { Perioden: "20261125", BenzineEuro95_1: 1.97, Diesel_2: 1.73 }] });
+  if (url.includes("fueleconomy.gov/ws/rest/vehicle/menu/model") && url.includes("make=Ford")) return new Response("handshake", { status: 525 });
+  if (url.includes("GetModelsForMakeYear/make/Ford/modelyear/2023")) return J({ Results: url.includes("passenger%20car") ? [{ Model_Name: "Mustang" }] : url.includes("truck") ? [{ Model_Name: "F-150" }, { Model_Name: "Ranger" }] : url.includes("mpv") ? [{ Model_Name: "Explorer" }, { Model_Name: "Mustang" }] : [] });
   if (url.includes("fueleconomy.gov/ws/rest/vehicle/menu/model")) return J({ menuItem: [{ text: "Civic 4Dr", value: "Civic 4Dr" }, { text: "Accord", value: "Accord" }] });
   if (url.includes("fueleconomy.gov/ws/rest/vehicle/42")) return J({ atvType: "Hybrid", comb08: "48", fuelType1: "Regular Gasoline", VClass: "Midsize Cars", year: "2022", make: "Toyota", model: "Prius" });
   if (url.includes("vpic.nhtsa.dot.gov")) return J({ Results: [{ ModelYear: "2019", Make: "TOYOTA", Model: "Camry", ErrorCode: "0" }] });
@@ -39,6 +41,7 @@ ok("US fuel via sub-region chain", j.petrol === 3.012 && j.area === "Lower Atlan
 ok("CORS echoes allowed origin", r.headers.get("Access-Control-Allow-Origin") === "https://kept.usebuildflow.io");
 j = await (await call({ idToken: t, action: "fuelPrice", country: "NL" })).json(); ok("NL fuel newest row", j.petrol === 1.97 && j.date === "2026-11-25", JSON.stringify(j));
 j = await (await call({ idToken: t, action: "mpg", step: "model", year: "2022", make: "Honda" })).json(); ok("MPG model list", j.items.length === 2 && j.items[0].value === "Civic 4Dr");
+j = await (await call({ idToken: t, action: "mpg", step: "model", year: "2023", make: "Ford" })).json(); ok("model list falls back to NHTSA when fueleconomy.gov fails (525)", j.source === "NHTSA" && j.items.map(x => x.value).join() === "Explorer,F-150,Mustang,Ranger", JSON.stringify(j).slice(0, 120));
 j = await (await call({ idToken: t, action: "mpg", step: "vehicle", id: "42" })).json(); ok("MPG vehicle", j.mpg === 48 && j.hybrid === true);
 j = await (await call({ idToken: t, action: "vin", vin: "4T1B11HK4KU236014" })).json(); ok("VIN decode", j.Make === "TOYOTA");
 j = await (await call({ idToken: t, action: "vin", vin: "BAD" })).json(); ok("VIN rejected", /17 letters/.test(j.error));

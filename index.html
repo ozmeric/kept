@@ -654,7 +654,7 @@ const I18N = {
   li_next:["Next, Android asks for permission. Choose “Allow all the time” so miles count with the screen off.","Hierna vraagt Android om toestemming. Kies ‘Altijd toestaan’ zodat kilometers ook met het scherm uit tellen.","Ardından Android izin ister. Ekran kapalıyken de mil sayılması için “Her zaman izin ver”i seçin."],
   li_ok:["Continue","Doorgaan","Devam"], li_no:["Not now","Niet nu","Şimdi değil"],
   mdl_pick:["Choose model…","Kies model…","Model seçin…"], mdl_other:["My model isn't listed (type it)","Mijn model staat er niet bij (zelf typen)","Modelim listede yok (kendim yazacağım)"],
-  mdl_type:["Type your model","Typ je model","Modelinizi yazın"], mdl_loading:["Loading models…","Modellen laden…","Modeller yükleniyor…"], mdl_src:["Model list: fueleconomy.gov","Modellijst: fueleconomy.gov","Model listesi: fueleconomy.gov"],
+  mdl_type:["Type your model","Typ je model","Modelinizi yazın"], mdl_loading:["Loading models…","Modellen laden…","Modeller yükleniyor…"], mdl_src:["Model list: fueleconomy.gov","Modellijst: fueleconomy.gov","Model listesi: fueleconomy.gov"], mdl_srcN:["Model list: NHTSA vehicle database","Modellijst: NHTSA-voertuigdatabase","Model listesi: NHTSA araç veritabanı"],
   mdl_fail:["Couldn't load the model list right now. Type the model instead.","Modellijst kon niet laden. Typ het model.","Model listesi şu an yüklenemedi. Modeli yazın."], mdl_none:["No models listed for this year and make. Type the model instead.","Geen modellen voor dit jaar en merk. Typ het model.","Bu yıl ve marka için model yok. Modeli yazın."],
   ob_co:["I drive for a company (mine or my employer's)","Ik rijd voor een bedrijf (van mij of mijn werkgever)","Bir şirket için sürüyorum (kendi şirketim veya işverenim)"],
   ob_coS:["Log company drives and see what the company owes you. Works with or without gig apps.","Leg zakelijke ritten vast en zie wat het bedrijf je verschuldigd is. Met of zonder bezorg-apps.","Şirket sürüşlerini kaydedin ve şirketin size borcunu görün. Diğer uygulamalarla veya tek başına kullanılabilir."],
@@ -4460,7 +4460,7 @@ function App() {
       if (!HAS_SVC || !/^(19|20)\d\d$/.test(String(year || "")) || !make || make === "Other") { setList(null); return; }
       if (cache[key]) { setList(cache[key]); return; }
       setList(null); setBusy(true);
-      svc("mpg", { step: "model", year: String(year), make }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); if (items.length) cache[key] = items; if (live) { setList(items); if (!items.length) setNote(T("mdl_none")); } })
+      svc("mpg", { step: "model", year: String(year), make }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); if (items.length) { cache[key] = items; cache[key + "#src"] = r.source || ""; } if (live) { setList(items); if (!items.length) setNote(T("mdl_none")); } })
         .catch(x => { console.warn("Kept model list:", x && x.message); if (live) { setList(null); setNote(T("mdl_fail")); } }).finally(() => { if (live) setBusy(false); });   // a failure is not cached, so the next try asks again
       return () => { live = false; };
     }, [key]);
@@ -4472,7 +4472,7 @@ function App() {
       e("select", { "aria-label": T("model"), style: S.input, value: other ? "__other" : (value || ""), onChange: ev => { const v = ev.target.value; if (v === "__other") { setCustom(true); onChange(""); } else { setCustom(false); onChange(v); } } },
         e("option", { value: "" }, T("mdl_pick")), list.map(m => e("option", { key: m, value: m }, m)), e("option", { value: "__other" }, T("mdl_other"))),
       other ? e("div", { style: { marginTop: 8 } }, e("input", { "aria-label": T("mdl_type"), autoFocus: custom, style: S.input, value: value || "", placeholder: T("mdl_type"), onChange: ev => onChange(ev.target.value) })) : null,
-      e("div", { style: Object.assign({}, S.small, { fontSize: 13, marginTop: 4 }) }, T("mdl_src")));
+      e("div", { style: Object.assign({}, S.small, { fontSize: 13, marginTop: 4 }) }, T(cache[key + "#src"] === "NHTSA" ? "mdl_srcN" : "mdl_src")));
   }
 
   function MpgLookup({ onPick }) {
