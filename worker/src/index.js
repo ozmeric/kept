@@ -165,7 +165,10 @@ function menuItems(j) {
 export async function mpg(b) {
   const q = encodeURIComponent;
   if (b.step === "make")    return { items: menuItems(await feg("vehicle/menu/make?year=" + q(b.year))) };
-  if (b.step === "model")   return { items: menuItems(await feg("vehicle/menu/model?year=" + q(b.year) + "&make=" + q(b.make))) };
+  if (b.step === "model") {
+    try { return { items: menuItems(await feg("vehicle/menu/model?year=" + q(b.year) + "&make=" + q(b.make))) }; }
+    catch (err) { const items = await vpicModels(b.year, b.make); if (items.length) return { items, source: "NHTSA" }; throw err; }
+  }
   if (b.step === "options") return { items: menuItems(await feg("vehicle/menu/options?year=" + q(b.year) + "&make=" + q(b.make) + "&model=" + q(b.model))) };
   if (b.step === "vehicle") {
     const v = await feg("vehicle/" + q(b.id)), ev = v.atvType === "EV";
@@ -173,6 +176,19 @@ export async function mpg(b) {
              fuelType: v.fuelType1 || v.fuelType, vclass: v.VClass || "", year: v.year, make: v.make, model: v.model };
   }
   throw new Error("Unknown mpg step");
+}
+
+// backup model list: NHTSA vPIC (no key). fueleconomy.gov can refuse Cloudflare's secure connection (HTTP 525),
+// so the model dropdown falls back to the same government vehicle database the VIN lookup uses
+async function vpicModels(year, make) {
+  const y = String(year || ""), m = String(make || "").trim();
+  if (!/^(19|20)\d\d$/.test(y) || !m) return [];
+  const url = t => "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/" + encodeURIComponent(m) + "/modelyear/" + y + (t ? "/vehicletype/" + encodeURIComponent(t) : "") + "?format=json";
+  const names = j => ((j && j.Results) || []).map(r => String(r.Model_Name || "").trim()).filter(Boolean);
+  const types = ["passenger car", "multipurpose passenger vehicle (mpv)", "truck"];
+  let list = (await Promise.all(types.map(t => getJson(url(t), "Vehicle database").then(names).catch(() => [])))).flat();
+  if (!list.length) list = names(await getJson(url(""), "Vehicle database").catch(() => null));
+  return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b)).map(n => ({ text: n, value: n }));
 }
 
 // ── VIN decode: NHTSA vPIC (no key); fields returned unchanged, the driver confirms before saving ──
