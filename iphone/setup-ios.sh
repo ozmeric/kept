@@ -3,7 +3,7 @@
 # Unlike the Android shell, the app files are packaged inside the app (Apple rejects apps that only show a website).
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION_NAME="${VERSION_NAME:-6.1.0}"
+VERSION_NAME="${VERSION_NAME:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 
 # 1. the web app, with the live settings, into www/
