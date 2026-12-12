@@ -37,7 +37,7 @@ jobs:
         env:
           KEPT_URL: ${{ github.event.inputs.site_url || 'https://app.getkeptapp.net' }}
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: "6.1.${{ github.run_number }}"
+          VERSION_NAME: "1.0.${{ github.run_number }}"
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: bash setup-android.sh
       - name: Build debug APK

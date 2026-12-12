@@ -5,7 +5,7 @@
 # Optional environment variables:
 #   KEPT_URL       site the app opens (default: server.url in capacitor.config.json, https://app.getkeptapp.net)
 #   VERSION_CODE   whole number that must grow with every Play Store upload (default 1)
-#   VERSION_NAME   version shown to users (default 6.0)
+#   VERSION_NAME   version shown to users (default 1.0)
 set -e
 cd "$(dirname "$0")"
 npm install --no-audit --no-fund
@@ -100,6 +100,6 @@ print("Crash reporting: " + ("Firebase Crashlytics" if has_gs else "off (no goog
 PY
 # version for the Play Store
 GR=android/app/build.gradle
-sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE:-1}/; s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME:-6.0}\"/" "$GR"
+sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE:-1}/; s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME:-1.0}\"/" "$GR"
 npx cap sync android
 echo "Done. Build: cd android && ./gradlew assembleDebug   (or: npx cap open android, then Run)"

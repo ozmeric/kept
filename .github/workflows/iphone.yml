@@ -17,7 +17,7 @@ jobs:
       - name: Create the iPhone project
         working-directory: iphone
         env:
-          VERSION_NAME: "6.1.${{ github.run_number }}"
+          VERSION_NAME: "1.0.${{ github.run_number }}"
           BUILD_NUMBER: ${{ github.run_number }}
         run: bash setup-ios.sh
       - name: Build for the iPhone simulator (unsigned)
