@@ -1,5 +1,5 @@
 {
-  "appId": "io.usebuildflow.kept",
+  "appId": "net.getkeptapp.kept",
   "appName": "Kept",
   "webDir": "www",
   "server": {

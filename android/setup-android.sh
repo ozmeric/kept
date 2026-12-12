@@ -20,7 +20,7 @@ if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then echo "$GOOGLE_SERVICES_JSON" | base6
 if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; fi
 SRC=native/src/main
 DST=android/app/src/main
-PKG=java/io/usebuildflow/kept
+PKG=java/net/getkeptapp/kept
 mkdir -p "$DST/$PKG" "$DST/res/drawable" "$DST/res/layout" "$DST/res/xml"
 cp "$SRC/$PKG/"*.java "$DST/$PKG/"
 cp "$SRC/res/drawable/"*.xml "$DST/res/drawable/"

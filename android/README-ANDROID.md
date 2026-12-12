@@ -54,7 +54,7 @@ Trips recorded in the background stay on the phone until the account confirms th
 - **Google fused location** (GPS + Wi-Fi + sensors) when Play services is on the phone; plain GPS otherwise. State is written to storage every 15 seconds instead of on every fix.
 - **"Kept stopped counting miles" alert** when Android stops tracking, and automatic restart when Kept is opened.
 - **After a phone restart or an app update**, tracking resumes by itself if location is set to "Allow all the time"; otherwise Kept shows a notice to tap (an Android rule).
-- **Crash reporting** (Firebase Crashlytics) switches on when `google-services.json` is supplied: add the Firebase Android app (package `io.usebuildflow.kept`), download the file, and store it base64-encoded as the GitHub secret `GOOGLE_SERVICES_JSON`.
+- **Crash reporting** (Firebase Crashlytics) switches on when `google-services.json` is supplied: add the Firebase Android app (package `net.getkeptapp.kept`), download the file, and store it base64-encoded as the GitHub secret `GOOGLE_SERVICES_JSON`.
 
 ## Company drives (Nov 2026)
 - **One tap:** "Start company drive" / "End company drive" in the app and on Kept's ongoing notification (when Company miles is on). Miles between the two taps are saved as a personal-car drive marked *company*.
@@ -109,4 +109,4 @@ Uber and Uber Eats share one app. Kept picks Uber Eats when the notification men
 | `native/.../KeptNativePlugin.java` | JavaScript bridge (`window.Capacitor.Plugins.KeptNative`) used by `index.html` |
 | `native/.../TripStore.java` | On-device storage. Trips stay on the phone until the web app confirms it saved them (`ackTrips`) |
 | `setup-android.sh` | Creates the Capacitor project and copies the native code (used by GitHub Actions and on your computer) |
-| `capacitor.config.json` | App id `io.usebuildflow.kept`; loads kept.usebuildflow.io |
+| `capacitor.config.json` | App id `net.getkeptapp.kept` (the first Play listing used `io.usebuildflow.kept`, left unpublished); loads app.getkeptapp.net |

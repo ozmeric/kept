@@ -32,6 +32,14 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+      # keep Gradle's downloads between runs, so a busy Maven server (HTTP 429) rarely matters
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/package.json', 'android/setup-android.sh') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Create the Android project
         working-directory: android
         env:
@@ -42,7 +50,13 @@ jobs:
         run: bash setup-android.sh
       - name: Build debug APK
         working-directory: android/android
-        run: ./gradlew --no-daemon assembleDebug
+        # up to 3 tries: Maven Central sometimes answers "429 Too Many Requests" to GitHub's shared runners
+        run: |
+          for n in 1 2 3; do
+            ./gradlew --no-daemon assembleDebug && exit 0
+            echo "Build try $n failed; waiting before retrying"; sleep $((n * 60))
+          done
+          exit 1
       - name: Check what was built (Android target, permissions, components)
         run: |
           APK=android/android/app/build/outputs/apk/debug/app-debug.apk
@@ -52,7 +66,7 @@ jobs:
           grep -qE "^(minSdkVersion|sdkVersion):'24'" badging.txt
           for p in ACCESS_BACKGROUND_LOCATION FOREGROUND_SERVICE_LOCATION RECEIVE_BOOT_COMPLETED POST_NOTIFICATIONS; do grep -q "$p" badging.txt || { echo "missing permission $p"; exit 1; }; done
           "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml > manifest.txt
-          for c in TrackingService BootReceiver GigNotificationListener KeptWidget ActionReceiver; do grep -q "io.usebuildflow.kept.$c" manifest.txt || { echo "missing component $c"; exit 1; }; done
+          for c in TrackingService BootReceiver GigNotificationListener KeptWidget ActionReceiver; do grep -q "net.getkeptapp.kept.$c" manifest.txt || { echo "missing component $c"; exit 1; }; done
           unzip -l "$APK" | grep -c "classes.*dex"
           "$BT/dexdump" -f "$APK" 2>/dev/null | grep -c "FusedLocationProviderClient" || true
           echo "Build check passed"

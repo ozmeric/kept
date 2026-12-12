@@ -1,4 +1,4 @@
-package io.usebuildflow.kept;
+package net.getkeptapp.kept;
 
 import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
@@ -7,15 +7,15 @@ import android.content.Intent;
 
 /** Buttons on Kept's notifications: Start ride / Complete ride / Go personal / Undo auto-start. */
 public class ActionReceiver extends BroadcastReceiver {
-    public static final String RIDE_START = "io.usebuildflow.kept.act.RIDE_START";
-    public static final String RIDE_DONE = "io.usebuildflow.kept.act.RIDE_DONE";
-    public static final String PERSONAL = "io.usebuildflow.kept.act.PERSONAL";
-    public static final String START_FOR_APP = "io.usebuildflow.kept.act.START_FOR_APP";   // extra "mode"
-    public static final String UNDO_RIDE = "io.usebuildflow.kept.act.UNDO_RIDE";           // extra "mode"
-    public static final String CO_START = "io.usebuildflow.kept.act.CO_START";             // company drive: start / end
-    public static final String CO_DONE = "io.usebuildflow.kept.act.CO_DONE";
-    public static final String CO_YES = "io.usebuildflow.kept.act.CO_YES";                 // reminder answered; extra "seg"
-    public static final String CO_NO = "io.usebuildflow.kept.act.CO_NO";
+    public static final String RIDE_START = "net.getkeptapp.kept.act.RIDE_START";
+    public static final String RIDE_DONE = "net.getkeptapp.kept.act.RIDE_DONE";
+    public static final String PERSONAL = "net.getkeptapp.kept.act.PERSONAL";
+    public static final String START_FOR_APP = "net.getkeptapp.kept.act.START_FOR_APP";   // extra "mode"
+    public static final String UNDO_RIDE = "net.getkeptapp.kept.act.UNDO_RIDE";           // extra "mode"
+    public static final String CO_START = "net.getkeptapp.kept.act.CO_START";             // company drive: start / end
+    public static final String CO_DONE = "net.getkeptapp.kept.act.CO_DONE";
+    public static final String CO_YES = "net.getkeptapp.kept.act.CO_YES";                 // reminder answered; extra "seg"
+    public static final String CO_NO = "net.getkeptapp.kept.act.CO_NO";
     public static final String EXTRA_SEG = "seg";
 
     @Override public void onReceive(Context c, Intent i) {

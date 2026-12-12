@@ -1,4 +1,4 @@
-package io.usebuildflow.kept;
+package net.getkeptapp.kept;
 
 import android.Manifest;
 import android.app.Notification;
@@ -36,15 +36,15 @@ import java.util.UUID;
  *  - fixes worse than 50 m, jitter under 8 m and jumps faster than 70 m/s are ignored
  */
 public class TrackingService extends Service implements LocationSource.Sink {
-    public static final String ACTION_START = "io.usebuildflow.kept.START";
-    public static final String ACTION_STOP = "io.usebuildflow.kept.STOP";
-    public static final String ACTION_MODE = "io.usebuildflow.kept.MODE";
-    public static final String ACTION_RIDE_START = "io.usebuildflow.kept.RIDE_START";
-    public static final String ACTION_RIDE_DONE = "io.usebuildflow.kept.RIDE_DONE";
-    public static final String ACTION_RIDE_CANCEL = "io.usebuildflow.kept.RIDE_CANCEL";
-    public static final String ACTION_CO_START = "io.usebuildflow.kept.CO_START";   // one-tap company drive
-    public static final String ACTION_CO_DONE = "io.usebuildflow.kept.CO_DONE";
-    public static final String ACTION_CO_MARK = "io.usebuildflow.kept.CO_MARK";     // "yes" on the reminder; source = segment start (ms)
+    public static final String ACTION_START = "net.getkeptapp.kept.START";
+    public static final String ACTION_STOP = "net.getkeptapp.kept.STOP";
+    public static final String ACTION_MODE = "net.getkeptapp.kept.MODE";
+    public static final String ACTION_RIDE_START = "net.getkeptapp.kept.RIDE_START";
+    public static final String ACTION_RIDE_DONE = "net.getkeptapp.kept.RIDE_DONE";
+    public static final String ACTION_RIDE_CANCEL = "net.getkeptapp.kept.RIDE_CANCEL";
+    public static final String ACTION_CO_START = "net.getkeptapp.kept.CO_START";   // one-tap company drive
+    public static final String ACTION_CO_DONE = "net.getkeptapp.kept.CO_DONE";
+    public static final String ACTION_CO_MARK = "net.getkeptapp.kept.CO_MARK";     // "yes" on the reminder; source = segment start (ms)
     public static final String EXTRA_MODE = "mode";
     public static final String EXTRA_SOURCE = "source";
     public static final String PERSONAL = "personal";
