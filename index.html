@@ -655,6 +655,7 @@ const I18N = {
   li_ok:["Continue","Doorgaan","Devam"], li_no:["Not now","Niet nu","Şimdi değil"],
   mdl_pick:["Choose model…","Kies model…","Model seçin…"], mdl_other:["My model isn't listed (type it)","Mijn model staat er niet bij (zelf typen)","Modelim listede yok (kendim yazacağım)"],
   mdl_type:["Type your model","Typ je model","Modelinizi yazın"], mdl_loading:["Loading models…","Modellen laden…","Modeller yükleniyor…"], mdl_src:["Model list: fueleconomy.gov","Modellijst: fueleconomy.gov","Model listesi: fueleconomy.gov"], mdl_srcN:["Model list: NHTSA vehicle database","Modellijst: NHTSA-voertuigdatabase","Model listesi: NHTSA araç veritabanı"],
+  trim:["Trim / engine","Uitvoering / motor","Donanım / motor"], trimPick:["Pick yours to fill in the real MPG…","Kies om het echte verbruik in te vullen…","Gerçek tüketimi doldurmak için seçin…"], trimSrc:["MPG from EPA (fueleconomy.gov)","Verbruik van EPA (fueleconomy.gov)","Tüketim: EPA (fueleconomy.gov)"],
   mdl_fail:["Couldn't load the model list right now. Type the model instead.","Modellijst kon niet laden. Typ het model.","Model listesi şu an yüklenemedi. Modeli yazın."], mdl_none:["No models listed for this year and make. Type the model instead.","Geen modellen voor dit jaar en merk. Typ het model.","Bu yıl ve marka için model yok. Modeli yazın."],
   ob_co:["I drive for a company (mine or my employer's)","Ik rijd voor een bedrijf (van mij of mijn werkgever)","Bir şirket için sürüyorum (kendi şirketim veya işverenim)"],
   ob_coS:["Log company drives and see what the company owes you. Works with or without gig apps.","Leg zakelijke ritten vast en zie wat het bedrijf je verschuldigd is. Met of zonder bezorg-apps.","Şirket sürüşlerini kaydedin ve şirketin size borcunu görün. Diğer uygulamalarla veya tek başına kullanılabilir."],
@@ -1608,6 +1609,22 @@ async function svc(action, extra) {
   return data;
 }
 const HAS_SVC = !!CONFIG.servicesUrl;
+// EPA fuel economy copy shipped with the app (data/epa/<year>.json, refreshed monthly by a GitHub job):
+// every model since 2000 with its engines/transmissions and EPA combined MPG. fueleconomy.gov itself refuses Cloudflare.
+const EPA_CACHE = {};
+function epaYear(y) {
+  y = String(y || ""); if (!/^(19|20)\d\d$/.test(y)) return Promise.resolve(null);
+  if (!EPA_CACHE[y]) EPA_CACHE[y] = fetch("data/epa/" + y + ".json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (!d) delete EPA_CACHE[y]; return d; });
+  return EPA_CACHE[y];
+}
+function epaMake(d, make) {
+  const m = String(make || "").trim().toLowerCase(); if (!d || !d.makes || !m) return null;
+  const k = Object.keys(d.makes).find(x => x.toLowerCase() === m); return k ? d.makes[k] : null;
+}
+function epaTrim(o, year, make, model) {   // one EPA row -> the shape the MPG lookup already uses (onMpg)
+  const ev = o[3] === "E";
+  return { mpg: ev ? null : o[1], ev, hybrid: o[3] === "H" || o[3] === "P", kwhPer100mi: ev ? o[2] : null, fuelType: o[4], vclass: o[5], year: num(year), make, model, engine: o[0], label: [year, make, model].filter(Boolean).join(" ") };
+}
 // photos: this phone first (IndexedDB), then the account's private storage or the PIN version's Drive folder
 let PHOTO_FETCH = null;
 let PENDING_SHARE = null;       // an offer screenshot shared to the Android app, waiting for the offer screen
@@ -4251,6 +4268,9 @@ function App() {
         let rec = presetVehicle(v.type, ctry);
         Object.assign(rec, { year: num(v.year), make: v.make, model: v.model.trim(), name: [v.year, v.make, v.model.trim()].filter(Boolean).join(" ") });
         if (v.type === "car") Object.assign(rec, { body: v.body, fuelKind: v.fuelKind, fuelType: "petrol" }, typicalEnergy(v.body, v.fuelKind, ctry));
+        const ep = v.type === "car" && v.epa && v.epa.model === v.model.trim() && String(v.epa.year) === String(v.year) ? v.epa : null;   // trim picked from the EPA list
+        if (ep && ep.ev && ep.kwhPer100mi) Object.assign(rec, { energy: "electric", fuelKind: "electric", cons: +(ep.kwhPer100mi / KM_PER_MI).toFixed(3), price: ctry === "NL" ? 0.30 : 0.17, consLocked: true, consSrc: "lookup", engine: ep.engine });
+        else if (ep && ep.mpg) Object.assign(rec, { energy: "fuel", cons: +(235.215 / ep.mpg).toFixed(3), fuelType: /diesel/i.test(ep.fuelType || "") ? "diesel" : "petrol", fuelKind: ep.hybrid ? "hybrid" : /diesel/i.test(ep.fuelType || "") ? "diesel" : "gasoline", consLocked: true, consSrc: "lookup", engine: ep.engine });
         rec = applyAutoDep(rec, 0, 0);
         upsert("vehicles", rec); vid = rec.id;
       }
@@ -4297,6 +4317,8 @@ function App() {
           Field(T("model") + " (" + T("optional") + ")", v.type === "car"
             ? e(ModelPickC, { year: v.year, make: v.make, value: v.model, onChange: x => setv("model", x), placeholder: "Camry, RAV4, Model 3…" })
             : e("input", { style: S.input, value: v.model, onChange: ev => setv("model", ev.target.value) })),
+          v.type === "car" ? e(TrimPickC, { year: v.year, make: v.make, model: v.model, value: v.epa && v.epa.model === v.model ? v.epa.engine : "",
+            onPick: r => setV(o => Object.assign({}, o, { epa: r, model: r.model, fuelKind: r.ev ? "electric" : r.hybrid ? "hybrid" : "gasoline", body: vclassToBody(r.vclass, r.make) })) }) : null,
           v.type === "car" ? e("div", null,
             e("div", { style: { display: "flex", gap: 8, marginBottom: 10 } },
               [["midsize", "b_car"], ["smallsuv", "b_suv"], ["pickup", "b_pickup"], ["minivan", "b_van"]].map(b => Tile(v.body === b[0], T(b[1]), () => setv("body", b[0])))),
@@ -4457,10 +4479,12 @@ function App() {
     const [list, setList] = useState(cache[key] || null), [busy, setBusy] = useState(false), [custom, setCustom] = useState(false), [note, setNote] = useState("");
     useEffect(() => {
       let live = true; setCustom(false); setNote("");
-      if (!HAS_SVC || !/^(19|20)\d\d$/.test(String(year || "")) || !make || make === "Other") { setList(null); return; }
+      if (!/^(19|20)\d\d$/.test(String(year || "")) || !make || make === "Other") { setList(null); return; }
       if (cache[key]) { setList(cache[key]); return; }
       setList(null); setBusy(true);
-      svc("mpg", { step: "model", year: String(year), make }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); if (items.length) { cache[key] = items; cache[key + "#src"] = r.source || ""; } if (live) { setList(items); if (!items.length) setNote(T("mdl_none")); } })
+      epaYear(year).then(d => { const mk = epaMake(d, make), items = mk ? Object.keys(mk).sort((a, b) => a.localeCompare(b)) : [];
+        if (items.length) { cache[key] = items; cache[key + "#src"] = "EPA"; return { items: items.map(x => ({ value: x })), source: "EPA" }; }
+        return HAS_SVC ? svc("mpg", { step: "model", year: String(year), make }) : { items: [] }; }).then(r => { const items = ((r && r.items) || []).map(m => String(m.value || m.text || "")).filter(Boolean); if (items.length) { cache[key] = items; cache[key + "#src"] = r.source || ""; } if (live) { setList(items); if (!items.length) setNote(T("mdl_none")); } })
         .catch(x => { console.warn("Kept model list:", x && x.message); if (live) { setList(null); setNote(T("mdl_fail")); } }).finally(() => { if (live) setBusy(false); });   // a failure is not cached, so the next try asks again
       return () => { live = false; };
     }, [key]);
@@ -4473,6 +4497,24 @@ function App() {
         e("option", { value: "" }, T("mdl_pick")), list.map(m => e("option", { key: m, value: m }, m)), e("option", { value: "__other" }, T("mdl_other"))),
       other ? e("div", { style: { marginTop: 8 } }, e("input", { "aria-label": T("mdl_type"), autoFocus: custom, style: S.input, value: value || "", placeholder: T("mdl_type"), onChange: ev => onChange(ev.target.value) })) : null,
       e("div", { style: Object.assign({}, S.small, { fontSize: 13, marginTop: 4 }) }, T(cache[key + "#src"] === "NHTSA" ? "mdl_srcN" : "mdl_src")));
+  }
+
+  // trim / engine for the chosen model, from the EPA copy; picking one fills in the real MPG
+  function TrimPick({ year, make, model, value, onPick }) {
+    const [opts, setOpts] = useState(null);
+    useEffect(() => {
+      let live = true; setOpts(null);
+      if (!String(model || "").trim()) return;
+      epaYear(year).then(d => { const mk = epaMake(d, make), m = String(model).trim().toLowerCase(), k = mk && Object.keys(mk).find(x => x.toLowerCase() === m); if (live) setOpts(k ? { model: k, list: mk[k] } : null); });
+      return () => { live = false; };
+    }, [String(year), String(make), String(model)]);
+    if (!opts || !opts.list.length) return null;
+    const idx = opts.list.findIndex(o => o[0] === value);
+    return Field(T("trim"), e("div", null,
+      e("select", { "aria-label": T("trim"), style: S.input, value: idx >= 0 ? String(idx) : "", onChange: ev => { const o = opts.list[+ev.target.value]; if (o) onPick(epaTrim(o, year, make, opts.model)); } },
+        e("option", { value: "" }, T("trimPick")),
+        opts.list.map((o, i) => e("option", { key: i, value: String(i) }, o[0] + " — " + (o[3] === "E" ? o[2] + " kWh/100 mi" : o[1] + " mpg")))),
+      e("div", { style: Object.assign({}, S.small, { fontSize: 13, marginTop: 4 }) }, T("trimSrc"))));
   }
 
   function MpgLookup({ onPick }) {
@@ -4591,6 +4633,7 @@ function App() {
           Field(T("model"), f.type === "car"
             ? e(ModelPickC, { year: f.year, make: f.make, value: f.model || "", onChange: x => set("model", x), placeholder: "Camry" })
             : e("input", { style: S.input, value: f.model || "", onChange: ev => set("model", ev.target.value) }))),
+        f.type === "car" ? e(TrimPickC, { year: f.year, make: f.make, model: f.model, value: f.engine || "", onPick: onMpg }) : null,
         e("datalist", { id: "kept-makes" }, MAKES.map(m => e("option", { key: m, value: m }))),
         e("div", { className: "grid2" },
           Field(T("body"), e("select", { style: S.input, value: f.body || "midsize", onChange: ev => setBody(ev.target.value) }, CONFIG.bodyTypes.map(b => e("option", { key: b[0], value: b[0] }, b[1])))),
@@ -4898,6 +4941,7 @@ function App() {
   const AddModalC = stable("AddModal", AddModal);
   const CompanyHomeCardC = stable("CompanyHomeCard", CompanyHomeCard);
   const ModelPickC = stable("ModelPick", ModelPick);
+  const TrimPickC = stable("TrimPick", TrimPick);
   const LocInfoModalC = stable("LocInfoModal", LocInfoModal);
   const SummaryModalC = stable("SummaryModal", SummaryModal);
   const ExplainModalC = stable("ExplainModal", ExplainModal);
